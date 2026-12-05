@@ -13,7 +13,7 @@ How it relates to Nodus:
 - It does **not** depend on `nodus-lang` and is **not** a registered dependent (not in
   `tools/nodus_lang_dependents.json` in `C:\dev\Coding Language`).
 - **nodus-session builds on it**: `nodus_session/entry.py` imports `SessionKey` from here
-  (optional, the `nodus-session[nodus-state]` extra) and re-exports it, and nodus-router
+  (a required dependency since nodus-session 0.1.1) and re-exports it, and nodus-router
   takes it from nodus-session. See the rule on `SessionKey` below.
 - nodus-sdk lists it in its `[agent]` and `[workflow]` extras.
 
@@ -30,13 +30,16 @@ nowhere; `ruff check .` currently reports unused imports in `tests/`.
 
 ## Rules
 
-- **`SessionKey`'s string form is shared with two other packages, and both carry a
-  fallback copy of the class** for when this package is absent: nodus-session
-  (`nodus_session/entry.py`) and nodus-router (`nodus_router/resolver.py`). nodus-session's
-  copy does not agree with this one: with nodus-session installed and nodus-state not, a
-  router match for agent `a` on channel `slack`, peer `U1` gives `to_string()` == `"a"`,
-  where this package gives `"a!channel:slack!peer:U1"`. A change to the format here has to be
-  checked against both copies, and the existing divergence is a defect, not a reference.
+- **`SessionKey`'s string form is session identity for two other packages.**
+  nodus-session's `InMemorySessionStore` keys entries by `to_string()`, and nodus-router
+  builds its `RouteMatch.session_key` from it. Both used to carry a fallback copy of the
+  class for when this package was absent, and nodus-session's dropped everything but
+  `agent_id`, so every user of an agent shared a session (nodus-session#2). As of
+  nodus-session 0.1.1 and nodus-router 0.2.0 both import this one; there is no other copy.
+  A change to the format here changes session identity downstream.
+- **`to_string()` drops `peer`/`thread` when `channel` is None**: `SessionKey("a",
+  peer="U1")` and `SessionKey("a", peer="U2")` both give `"a!main"`, and `__post_init__`
+  accepts them. Reported as a possible defect (2026-12-05), not changed.
 - `SessionKey` strings, `WaitCondition.to_dict()` and `spec_to_json(ResumeSpec)` are
   meant to be persisted and read back (`spec_from_json` → `build_callback_from_spec`), so a
   change to any of those formats can strand stored data. Keep the round-trip tests passing
