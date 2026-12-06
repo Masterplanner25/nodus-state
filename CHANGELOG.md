@@ -11,5 +11,7 @@
 - `success()`, `error()`, `unified()` envelope builders
 - `ExecutionContext`, `ExecutionResult` pipeline context types
 - `build_execution_record`, `record_from_flow_run`, `record_from_agent_run`, `record_from_job_log`
-- `SessionKey` — typed `{agent}!{channel}:{scope}` session identifier with full string round-trip
+- `SessionKey` — typed session identifier with full string round-trip: `{agent_id}!main` with no channel, else `{agent_id}!channel:{channel}`, optionally followed by `!peer:{peer}` or `!thread:{thread}`
 - Zero required dependencies — pure Python stdlib
+
+[0.1.0]: https://pypi.org/project/nodus-state/0.1.0/

@@ -54,8 +54,8 @@ from nodus_state import (
 # Register at startup
 def my_eu_builder(spec: ResumeSpec):
     def _resume():
-        with my_db() as db:
-            my_service(db).resume(spec.eu_id)
+        # e.g. open your DB session and resume the execution unit spec.eu_id
+        print(f"resuming {spec.eu_id} for tenant {spec.tenant_id}")
     return _resume
 
 register_resume_callback_builder(RESUME_HANDLER_EU, my_eu_builder)
@@ -66,6 +66,13 @@ raw = spec_to_json(spec)                # persist to DB / Redis
 callback = build_callback_from_spec(spec_from_json(raw))
 callback()                              # execute the resume
 ```
+
+```
+resuming eu-1 for tenant t1
+```
+
+`build_callback_from_spec` raises `KeyError` when no builder is registered for
+the spec's `handler`.
 
 ### Envelopes
 
@@ -107,9 +114,16 @@ rec = build_execution_record(
     status="completed", actor="flow",
 )
 
-# Duck-typed adapter — works with ORM models or plain objects
+# Duck-typed adapter — works with ORM models or plain objects. It reads
+# id, trace_id, workflow_type, status and error_message, each optional.
+from types import SimpleNamespace
+
+flow_run_obj = SimpleNamespace(id="r1", trace_id="t1", workflow_type="my_flow")
 rec = record_from_flow_run(flow_run_obj, status="completed")
 ```
+
+`record_from_agent_run` and `record_from_job_log` are the same kind of adapter
+for agent runs and job logs.
 
 ## Extracted from
 
