@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+**`SessionKey` with a `peer` or `thread` but no `channel` now raises `ValueError`**
+(#3). Such a key used to be accepted, but its string form dropped the peer, so it
+collided with every other channel-less key of the same agent. Code that built one
+must pass a `channel`. The string format of every valid key is unchanged, so stored
+sessions are unaffected. Under the README's Compatibility rules, raising where it
+was accepted makes the next release a minor (0.2.0).
+
+### Fixed
+
+- **#3: `SessionKey.to_string()` dropped `peer` and `thread` when `channel` was None,
+  so distinct keys collided.** `SessionKey("a", peer="U1")`, `SessionKey("a",
+  peer="U2")` and `SessionKey("a", thread="T1")` all compared unequal but all became
+  `"a!main"`. nodus-session keys sessions by that string, so the users shared one
+  transcript, the same class of bug as nodus-session#2. `__post_init__` now refuses a
+  `peer` or `thread` without a `channel`, next to the existing check that refuses both.
+  `from_string` goes through it too. Encoding them instead was the other option, but it
+  would have changed the persisted format, and with it session identity in
+  nodus-session and nodus-router.
+
 ### Added
 
 - **`py.typed`.** The package already had type hints, but without this marker mypy

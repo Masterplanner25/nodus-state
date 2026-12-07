@@ -57,7 +57,9 @@ class SessionKey:
         Identifies the agent handling this session.  Required.
     channel : str or None
         Communication channel (e.g. ``"slack"``, ``"discord"``).  If set,
-        at least one of *peer* or *thread* should also be provided.
+        at least one of *peer* or *thread* should also be provided.  Required
+        when *peer* or *thread* is set: the string form has nowhere to put
+        them without a channel.
     peer : str or None
         Peer/user identifier within the channel (e.g. ``"U12345"``).
         Mutually exclusive with *thread* — a session is either
@@ -88,6 +90,17 @@ class SessionKey:
         if self.peer is not None and self.thread is not None:
             raise ValueError(
                 "SessionKey cannot have both 'peer' and 'thread' set at the same time"
+            )
+        # Without a channel the string form is "{agent_id}!main", which drops
+        # peer and thread. Through 0.1.0 such a key was accepted, so
+        # SessionKey("a", peer="U1") and SessionKey("a", peer="U2") were
+        # unequal but both serialised to "a!main", and a store keyed by the
+        # string gave both users one session (#3).
+        if self.channel is None and (self.peer is not None or self.thread is not None):
+            scoped = "peer" if self.peer is not None else "thread"
+            raise ValueError(
+                f"SessionKey with a {scoped!r} needs a 'channel': without one, "
+                f"the {scoped} isn't part of the key's string form"
             )
 
     # ── Serialisation ─────────────────────────────────────────────────────

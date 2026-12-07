@@ -132,7 +132,10 @@ Other packages persist what this one produces, and read it back later:
   under it, and nodus-router builds `RouteMatch.session_key` from it, so a change to
   the format moves or merges sessions downstream. The current forms:
   `agent!channel:slack!peer:U1`, `agent!channel:slack!thread:t9`,
-  `agent!channel:slack`, `agent!main`.
+  `agent!channel:slack`, `agent!main`. A `peer` or `thread` needs a `channel`:
+  without one, `SessionKey(...)` raises `ValueError`, because the string form has
+  nowhere to put it. Through 0.1.0 such a key was accepted and serialised to
+  `agent!main`, the same as every other channel-less key (#3).
 - **`WaitCondition.to_dict()` and `spec_to_json(ResumeSpec)`** are stored and read
   back with `from_dict` / `spec_from_json`.
 - **The status constants and envelope shapes** are compared and returned by callers.
