@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
 **`SessionKey` with a `peer` or `thread` but no `channel` now raises `ValueError`**
 (#3). Such a key used to be accepted, but its string form dropped the peer, so it
 collided with every other channel-less key of the same agent. Code that built one
@@ -44,4 +46,5 @@ was accepted makes the next release a minor (0.2.0).
 - `SessionKey` — typed session identifier with full string round-trip: `{agent_id}!main` with no channel, else `{agent_id}!channel:{channel}`, optionally followed by `!peer:{peer}` or `!thread:{thread}`
 - Zero required dependencies — pure Python stdlib
 
+[0.2.0]: https://github.com/Masterplanner25/nodus-state/releases/tag/v0.2.0
 [0.1.0]: https://pypi.org/project/nodus-state/0.1.0/
