@@ -24,9 +24,24 @@ cd C:\dev\nodus-state
 & "C:/dev/Coding Language/.venv/Scripts/python.exe" -m pytest -q
 ```
 
-The language's `.venv` has this package installed editable. **There is no CI in this
-repo**: a local run is the only check before merge. Ruff is not configured and runs
-nowhere; `ruff check .` currently reports unused imports in `tests/`.
+The language's `.venv` has this package installed editable. Ruff is not configured and
+runs nowhere; `ruff check .` currently reports unused imports in `tests/`.
+
+**CI** (`.github/workflows/ci.yml`, since 2026-12-06) has two jobs:
+- **`test`**, the required status check on `main` (branches up to date, applied to
+  admins). It runs:
+  - pytest on Python 3.11, 3.12 and 3.13;
+  - the build and `twine check`;
+  - `.github/wheel_smoke.py` against the installed wheel, given the README's path. It
+    **executes every ```python block in the README**, so a new README example is checked
+    automatically and must run standalone. It also pins the persisted formats: the four
+    `SessionKey` string forms, the `WaitCondition` dict round-trip, and the
+    `ResumeSpec` JSON round-trip.
+
+  If the job is renamed, the protection rule has to change with it.
+- **`dependents`**, not required: nodus-session's and nodus-router's whole suites, both
+  installed from their `main` branches, with this checkout installed last. Locally on
+  2026-12-06: 30 and 34 passed.
 
 ## Rules
 
@@ -59,8 +74,9 @@ Published on PyPI by hand; no tags or GitHub releases exist for past versions.
 
 1. `CHANGELOG.md` `[Unreleased]` → `[X.Y.Z] - date`; bump `pyproject.toml`.
 2. Run the suite. PR to `main` and merge it (`main` requires a PR).
-3. Clear `dist/` (it holds older builds), then `python -m build` from a clean tree and
-   `python -m twine check dist/*`.
+3. Build from a clean `git worktree` of the merged `main` into a scratch directory:
+   `python -m build` → `python -m twine check`. Update the README and `llms.txt` status
+   lines in the release PR.
 4. `python -m twine upload dist/nodus_state-X.Y.Z*`. The account-scoped token lives in
    `~/.pypirc`. **Never write a token into any file in any repo.**
 5. Tag `vX.Y.Z` and create the GitHub release **only after** the upload succeeds.
@@ -69,7 +85,8 @@ Published on PyPI by hand; no tags or GitHub releases exist for past versions.
 
 ## Repo mechanics
 
-- **Default branch is `main`**, and merging requires a PR. Branch, PR, the user merges.
+- **Default branch is `main`, and it is protected** (since 2026-12-06): a PR, the `test`
+  check and an up-to-date branch are required, for admins too. Branch, PR, the user merges.
 - Commit with the `Co-Authored-By: Claude <model you are running> <noreply@anthropic.com>`
   trailer.
 - A commit or PR body with `fix`/`close`/`resolve` before `#N` closes issue N on merge, even

@@ -125,6 +125,44 @@ rec = record_from_flow_run(flow_run_obj, status="completed")
 `record_from_agent_run` and `record_from_job_log` are the same kind of adapter
 for agent runs and job logs.
 
+## Compatibility
+
+Other packages persist what this one produces, and read it back later:
+- **`SessionKey.to_string()` is session identity.** nodus-session stores sessions
+  under it, and nodus-router builds `RouteMatch.session_key` from it, so a change to
+  the format moves or merges sessions downstream. The current forms:
+  `agent!channel:slack!peer:U1`, `agent!channel:slack!thread:t9`,
+  `agent!channel:slack`, `agent!main`.
+- **`WaitCondition.to_dict()` and `spec_to_json(ResumeSpec)`** are stored and read
+  back with `from_dict` / `spec_from_json`.
+- **The status constants and envelope shapes** are compared and returned by callers.
+
+CI's `dependents` job runs nodus-session's and nodus-router's suites against every
+change here, and the wheel smoke test pins the formats above.
+
+**What counts as breaking:**
+
+| Change | Effect on existing code | Kind |
+|---|---|---|
+| The `SessionKey` string format | Stored sessions are no longer found, or different users share one | Breaking |
+| The `WaitCondition` dict or `ResumeSpec` JSON format | Stored waits and resume specs no longer load | Breaking |
+| A status constant or envelope key renamed or removed | Comparisons and readers break | Breaking |
+| A new constant, field with a default, or function | None | Compatible |
+
+Before 1.0, a compatible change takes a patch release and a breaking change a
+minor release (0.x → 0.x+1). A breaking change's CHANGELOG entry opens by saying
+what breaks, and what stored data needs.
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+pytest -q
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md),
+[CHANGELOG.md](CHANGELOG.md) and [LICENSE](LICENSE) (MIT).
+
 ## Extracted from
 
 `AINDY/core/execution_envelope.py`, `AINDY/core/execution_pipeline/context.py`, `AINDY/core/wait_condition.py`, `AINDY/kernel/resume_spec.py`, and `AINDY/core/execution_record_service.py` in the A.I.N.D.Y. runtime.

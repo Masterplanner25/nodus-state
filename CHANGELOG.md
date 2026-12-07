@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`py.typed`.** The package already had type hints, but without this marker mypy
+  and other type checkers ignored them in an installed copy.
+- **PyPI metadata.** Adds Python 3.13 (CI runs 3.11–3.13), `Typing :: Typed`, and
+  Changelog and Issues links. `license` is now the SPDX expression `"MIT"` rather than
+  the deprecated `{ text = ... }` table.
+- **README: "Compatibility" and "Development".** Lists the persisted formats other
+  packages rely on (`SessionKey` strings, `WaitCondition` dicts, `ResumeSpec` JSON) and
+  which changes break them.
+
 ## [0.1.0] - 2026-05-31
 
 ### Added
