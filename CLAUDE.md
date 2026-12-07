@@ -52,9 +52,13 @@ runs nowhere; `ruff check .` currently reports unused imports in `tests/`.
   `agent_id`, so every user of an agent shared a session (nodus-session#2). As of
   nodus-session 0.1.1 and nodus-router 0.2.0 both import this one; there is no other copy.
   A change to the format here changes session identity downstream.
-- **`to_string()` drops `peer`/`thread` when `channel` is None**: `SessionKey("a",
-  peer="U1")` and `SessionKey("a", peer="U2")` both give `"a!main"`, and `__post_init__`
-  accepts them. Reported as a possible defect (2026-12-05), not changed.
+- **A `peer` or `thread` needs a `channel`** (#3, after 0.1.0). Without a channel the
+  string form is `"{agent_id}!main"`, which has no room for them, so through 0.1.0
+  `SessionKey("a", peer="U1")` and `SessionKey("a", peer="U2")` were unequal but both
+  serialised to `"a!main"`, and nodus-session gave both users one session.
+  `__post_init__` now raises `ValueError` for that combination. The string format of
+  every valid key is unchanged. Encoding the peer instead was rejected because it would
+  change persisted session identity downstream.
 - `SessionKey` strings, `WaitCondition.to_dict()` and `spec_to_json(ResumeSpec)` are
   meant to be persisted and read back (`spec_from_json` → `build_callback_from_spec`), so a
   change to any of those formats can strand stored data. Keep the round-trip tests passing
