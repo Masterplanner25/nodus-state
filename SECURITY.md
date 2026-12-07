@@ -6,7 +6,8 @@ Fixes go into a new release of the latest minor version. They are not backported
 
 | Version | Supported |
 |---|---|
-| 0.1.x | Yes |
+| 0.2.x | Yes |
+| 0.1.x | No: a `SessionKey` with a `peer` or `thread` but no `channel` serialises like every other channel-less key, so distinct users can share one session (#3) |
 
 ## Reporting a vulnerability
 
